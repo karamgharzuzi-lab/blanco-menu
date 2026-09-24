@@ -185,7 +185,7 @@
         ${isSelected ? '✓ נבחרה (' + quantity + ')' : '+ הוסף לבחירות'}
       </button>`;
 
-      const img = `<img class="card-img" ${d.photo ? `src="${esc(d.photo)}"` : ''} alt="${esc(d.name)}" loading="lazy">`;
+      const img = `<img class="card-img" ${d.photo ? `src="${esc(d.photo)}"` : ''} alt="${esc(d.name)}" loading="lazy" decoding="async">`;
       const signatureBadge = isSignature ? '<span class="signature-badge">בחירת הבית</span>' : '';
 
       return `
@@ -281,8 +281,10 @@
       if (!activePill) activePill = $('.nav-pill.active');
       const indicator = $('#navIndicator');
       if (activePill && indicator) {
-        indicator.style.width = `${activePill.offsetWidth}px`;
-        indicator.style.left = `${activePill.offsetLeft}px`;
+        const width = activePill.offsetWidth;
+        const left = activePill.offsetLeft;
+        indicator.style.width = `${width}px`;
+        indicator.style.transform = `translateX(${left}px)`;
       } else if (indicator) {
         indicator.style.width = '0';
       }
@@ -385,6 +387,20 @@
     }
 
     // Scroll & Intersection Interactions
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const scrollBehavior = () => reducedMotion.matches ? 'instant' : 'smooth';
+
+    // Move only the horizontal strip; scrollIntoView can also move the page
+    // and interrupt native touch momentum when the active category changes.
+    function centerPill(pill, container) {
+      const pillRect = pill.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      container.scrollBy({
+        left: pillRect.left + pillRect.width / 2 - containerRect.left - containerRect.width / 2,
+        behavior: scrollBehavior()
+      });
+    }
+
     function initInteractions() {
       interactionController = new AbortController();
       const signal = interactionController.signal;
@@ -405,11 +421,12 @@
         pills.forEach(x => x.classList.remove('active'));
         p.classList.add('active');
         updateSlidingIndicator();
-        p.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        currentActiveId = p.dataset.target;
+        centerPill(p, pillsEl);
         
         const top = t.getBoundingClientRect().top + window.pageYOffset - nav.offsetHeight - 12;
         
-        window.scrollTo({ top, behavior: 'smooth' });
+        window.scrollTo({ top, behavior: scrollBehavior() });
         
         // Re-enable observer after smooth scroll completes
         setTimeout(() => {
@@ -431,6 +448,7 @@
           currentActiveId = activeId;
           
           requestAnimationFrame(() => {
+            if (signal.aborted) return;
             pills.forEach(p => {
               const isTarget = p.dataset.target === activeId;
               p.classList.toggle('active', isTarget);
@@ -441,7 +459,7 @@
             updateSlidingIndicator(activePill);
             
             if (activePill) {
-              activePill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+              centerPill(activePill, pillsEl);
             }
           });
         }
@@ -466,7 +484,7 @@
         });
       }, { passive: true, signal });
 
-      scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }), { signal });
+      scrollBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: scrollBehavior() }), { signal });
     }
 
     // Lightbox Details & Swipe Dismissals
@@ -645,22 +663,40 @@
     // Theme Switcher Dial
     const themeBtn = $('#themeToggle');
     const htmlEl = document.body;
+    let themeTransition;
     
-    themeBtn.addEventListener('click', () => {
-      const isLight = htmlEl.classList.toggle('light-theme');
-      localStorage.setItem('blanco_theme', isLight ? 'light' : 'dark');
-      
-      // Swap dial icons
-      if (isLight) {
-        $('#themeIconMoon').style.display = 'none';
-        $('#themeIconSun').style.display = 'block';
-      } else {
-        $('#themeIconMoon').style.display = 'block';
-        $('#themeIconSun').style.display = 'none';
+    function applyTheme(isLight) {
+      htmlEl.classList.toggle('light-theme', isLight);
+      $('#themeIconMoon').style.display = isLight ? 'none' : 'block';
+      $('#themeIconSun').style.display = isLight ? 'block' : 'none';
+      themeBtn.setAttribute('aria-pressed', String(!isLight));
+    }
+
+    try { applyTheme(localStorage.getItem('blanco_theme') !== 'dark'); } catch {}
+
+    themeBtn.addEventListener('click', async () => {
+      if (themeTransition) return;
+      const isLight = !htmlEl.classList.contains('light-theme');
+      // Freeze individual paint transitions so the viewport crossfades once,
+      // at its native resolution, with no scaling or animated blur.
+      document.documentElement.classList.add('theme-changing');
+      try {
+        if (document.startViewTransition && !reducedMotion.matches) {
+          themeTransition = document.startViewTransition(() => applyTheme(isLight));
+          await themeTransition.finished;
+        } else {
+          applyTheme(isLight);
+          // Commit the fallback while element transitions are still disabled.
+          getComputedStyle(htmlEl).backgroundColor;
+        }
+      } catch {
+        // A browser may skip the snapshot (for example, in a hidden tab).
+        applyTheme(isLight);
+      } finally {
+        themeTransition = null;
+        document.documentElement.classList.remove('theme-changing');
+        try { localStorage.setItem('blanco_theme', isLight ? 'light' : 'dark'); } catch {}
       }
-      
-      // Briefly show feedback
-      showToast(isLight ? 'הופעל עיצוב בהיר' : 'הופעל עיצוב כהה');
     });
 
 
@@ -668,7 +704,8 @@
 
 
     // Window size change updates active pill position indicator
-    window.addEventListener('resize', updateSlidingIndicator);
+    window.addEventListener('resize', () => updateSlidingIndicator());
+    document.fonts.ready.then(() => updateSlidingIndicator());
 
     // Initial Database loading
     async function loadDishesData() {
