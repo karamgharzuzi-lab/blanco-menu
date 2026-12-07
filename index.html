@@ -2,25 +2,33 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BLANCO — תפריט דיגיטלי</title>
+  <script>
+    if (location.protocol === 'file:') location.replace('preview.html');
+    try {
+      if (localStorage.getItem('blanco_theme') !== 'dark') {
+        document.documentElement.classList.add('light-theme');
+      }
+    } catch {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Jost:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="index.css">
-  <script>if (location.protocol === 'file:') location.replace('preview.html');</script>
 </head>
-<body class="light-theme">
-
-
+<body>
 
   <!-- Top Action Header -->
   <header class="site-header">
     <div class="theme-toggle-wrap">
-      <button class="theme-toggle-btn" id="themeToggle" aria-label="שינוי מצב תצוגה">
-        <!-- Moon Icon (Hidden by Default in Light Mode) -->
-        <svg id="themeIconMoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+      <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="שינוי מצב תצוגה">
+        <!-- Moon Icon (Visible in Dark Mode) -->
+        <svg class="theme-icon theme-icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
-        <!-- Sun Icon (Visible by Default in Light Mode) -->
-        <svg id="themeIconSun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Sun Icon (Visible in Light Mode) -->
+        <svg class="theme-icon theme-icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="5"></circle>
           <line x1="12" y1="1" x2="12" y2="3"></line>
           <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -33,12 +41,10 @@
         </svg>
       </button>
     </div>
-    
-    <img src="images/logo.png" alt="BLANCO Logo" class="logo-img">
+
+    <img src="images/logo.png" alt="BLANCO Logo" class="logo-img" width="1024" height="493" decoding="async">
     <div class="header-divider"></div>
   </header>
-
-
 
   <!-- Sticky Scrolling Section Pills Navigator -->
   <nav class="sticky-nav" id="stickyNav">
@@ -61,8 +67,8 @@
   </main>
 
   <!-- Float Order Selections Badge -->
-  <button class="floating-order-badge" id="floatingOrderBtn">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <button class="floating-order-badge" id="floatingOrderBtn" type="button">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
       <line x1="3" y1="6" x2="21" y2="6"></line>
       <path d="M16 10a4 4 0 0 1-8 0"></path>
@@ -77,21 +83,21 @@
     <div class="drawer-handle"></div>
     <div class="drawer-header">
       <h3 class="drawer-title">הבחירות שלי</h3>
-      <button class="drawer-close-btn" id="drawerCloseBtn" aria-label="סגור">✕</button>
+      <button class="drawer-close-btn" id="drawerCloseBtn" type="button" aria-label="סגור">✕</button>
     </div>
     <div class="drawer-content" id="drawerContent">
       <!-- Injected row selections -->
     </div>
     <div class="drawer-footer">
-      <button class="clear-selections-btn" id="clearSelectionsBtn">נקה את כל הבחירות</button>
+      <button class="clear-selections-btn" id="clearSelectionsBtn" type="button">נקה את כל הבחירות</button>
     </div>
   </div>
 
   <!-- Interactive Full Screen Lightbox -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="תצוגת תמונה מוגדלת">
-    <button class="lightbox-close" id="lightboxClose" aria-label="סגור">✕</button>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="סגור">✕</button>
     <div class="lightbox-content-wrap" id="lightboxContent">
-      <img class="lightbox-img" id="lightboxImg" src="" alt="">
+      <img class="lightbox-img" id="lightboxImg" src="" alt="" decoding="async">
       <div class="lightbox-info">
         <h4 class="lightbox-title" id="lightboxTitle"></h4>
         <p class="lightbox-desc" id="lightboxDesc"></p>
@@ -113,17 +119,19 @@
   </footer>
 
   <!-- Scroll Back to Top Button -->
-  <button class="scroll-top" id="scrollTopBtn" aria-label="חזרה למעלה">↑</button>
+  <button class="scroll-top" id="scrollTopBtn" type="button" aria-label="חזרה למעלה">↑</button>
 
   <div class="toast-msg" id="toastMsg"></div>
 
   <!-- App Logic Integrations -->
   <script type="module">
-    import { loadMenu, trackVisit, subscribe, isPreview } from './menu-store.js';
-    import { ordered, dietaryFlag as checkDietary } from './menu-model.js';
+    import { loadMenu, readCachedMenu, trackVisit, subscribe, isPreview } from './menu-store.js';
+    import { ordered, sameData, dietaryFlag as checkDietary } from './menu-model.js';
+
     let SECTIONS = [];
     let menuObserver;
     let interactionController;
+    let renderedState = null;
     const selectionKey = isPreview ? 'blanco_preview_selections' : 'blanco_selections';
 
     // Selections state (Local Storage mapping)
@@ -134,13 +142,15 @@
     // Elements
     const $ = s => document.querySelector(s);
     const $$ = s => document.querySelectorAll(s);
-    
-    // Toast Notification helper
+
+    // Toast Notification helper (cancels prior timer so rapid taps don't clip early)
+    let toastTimer;
     function showToast(msg) {
       const toast = $('#toastMsg');
+      clearTimeout(toastTimer);
       toast.textContent = msg;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2000);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
     }
 
     // Escape HTML helper
@@ -152,18 +162,27 @@
         .replace(/"/g, '&quot;');
     }
 
+    // Use lightweight thumbnails inside cards while keeping originals for the full-screen lightbox.
+    function cardPhotoSrc(photo) {
+      if (!photo) return '';
+      if (/^images\/[^/]+\.jpg$/i.test(photo)) {
+        return `images/thumbs/${photo.slice('images/'.length)}`;
+      }
+      return photo;
+    }
+
     // Generate Single Card HTML
-    function buildCardHTML(d) {
+    function buildCardHTML(d, eagerPhotoIndex) {
       const isSelected = !!selectedDishes[d.id];
       const quantity = isSelected ? selectedDishes[d.id].qty : 0;
       const isSignature = Number(d.order || 0) === 0;
-      
+
       const variants = (d.price && d.price.includes(' \u00b7 ')) ? d.price.split(' \u00b7 ') : null;
       const priceTop = (d.price && !variants) ? `<span class="item-price">${esc(d.price)}</span>` : '';
       const variantRow = variants ? `<div class="price-row">${variants.map(v => `<span class="price-variant">${esc(v)}</span>`).join('')}</div>` : '';
       const desc = d.desc ? `<p class="item-desc">${esc(d.desc)}</p>` : '';
       const notes = d.note ? d.note.split(' | ').map(n => `<span class="item-note">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 3px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-left: 3px;" aria-hidden="true">
           <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
         ${esc(n)}
@@ -181,11 +200,23 @@
         tagBadges += `<span class="diet-badge" title="ללא גלוטן">🌾</span>`;
       }
 
-      const orderBtn = `<button class="add-to-order-btn ${isSelected ? 'added' : ''}" data-id="${d.id}">
+      const orderBtn = `<button class="add-to-order-btn ${isSelected ? 'added' : ''}" data-id="${d.id}" type="button">
         ${isSelected ? '✓ נבחרה (' + quantity + ')' : '+ הוסף לבחירות'}
       </button>`;
 
-      const img = `<img class="card-img" ${d.photo ? `src="${esc(d.photo)}"` : ''} alt="${esc(d.name)}" loading="lazy" decoding="async">`;
+      let imgWrap = '';
+      if (d.photo) {
+        const thumbSrc = cardPhotoSrc(d.photo);
+        const loadingAttr = eagerPhotoIndex < 4 ? 'loading="eager"' : 'loading="lazy"';
+        const priorityAttr = eagerPhotoIndex < 2 ? ' fetchpriority="high"' : '';
+        const fullAttr = thumbSrc !== d.photo ? ` data-full-src="${esc(d.photo)}"` : '';
+        imgWrap = `
+          <button class="card-img-wrap" data-id="${d.id}" type="button" aria-label="פרטי ${esc(d.name)}">
+            <img class="card-img" src="${esc(thumbSrc)}"${fullAttr} alt="${esc(d.name)}" ${loadingAttr}${priorityAttr} decoding="async">
+            <span class="image-view-label">צפייה</span>
+          </button>`;
+      }
+
       const signatureBadge = isSignature ? '<span class="signature-badge">בחירת הבית</span>' : '';
 
       return `
@@ -207,20 +238,26 @@
             </div>
             <div class="item-notes">${notes}</div>
           </div>
-          <button class="card-img-wrap" data-id="${d.id}" type="button" aria-label="פרטי ${esc(d.name)}">
-            ${img}
-            <span class="image-view-label">צפייה</span>
-          </button>
+          ${imgWrap}
         </div>
       `;
     }
+
+    // Fallback to full image if a card thumbnail is missing (e.g., newly uploaded local file).
+    $('#menuMain').addEventListener('error', (e) => {
+      const img = e.target;
+      if (img?.tagName === 'IMG' && img.dataset.fullSrc) {
+        img.src = img.dataset.fullSrc;
+        delete img.dataset.fullSrc;
+      }
+    }, true);
 
     // Render Full Menu Grid
     function renderMenu() {
       const mainRoot = $('#menuMain');
       menuObserver?.disconnect();
       interactionController?.abort();
-      
+
       if (!allDishes.length) {
         $('#navPills').innerHTML = '';
         mainRoot.innerHTML = `
@@ -231,29 +268,26 @@
         return;
       }
 
-      // Group dishes by Section key
+      // Group dishes by Section key (allDishes is already sorted by order)
       const grouped = Object.create(null);
-      allDishes.forEach(d => {
-        (grouped[d.section] = grouped[d.section] || []).push(d);
-      });
-
-      // Sort subgroups by order field
-      Object.values(grouped).forEach(arr => {
-        arr.sort((a, b) => (a.order || 0) - (b.order || 0));
-      });
+      for (const d of allDishes) {
+        (grouped[d.section] ||= []).push(d);
+      }
 
       let html = '';
       let pillsHtml = '';
       let isFirst = true;
+      let photoCounter = 0;
 
-      SECTIONS.forEach(sec => {
+      for (const sec of SECTIONS) {
         const arr = grouped[sec.key];
-        if (!arr || !arr.length) return;
+        if (!arr || !arr.length) continue;
 
         const shortTitle = sec.short || sec.title;
-        pillsHtml += `<button class="nav-pill ${isFirst ? 'active' : ''}" data-target="${sec.key}">${esc(shortTitle)}</button>`;
+        pillsHtml += `<button class="nav-pill ${isFirst ? 'active' : ''}" data-target="${sec.key}" type="button">${esc(shortTitle)}</button>`;
         isFirst = false;
 
+        const cardsHtml = arr.map(d => buildCardHTML(d, d.photo ? photoCounter++ : 999)).join('');
         html += `
           <section class="menu-section" id="${sec.key}">
             <div class="section-header">
@@ -261,13 +295,12 @@
               <hr class="section-divider">
             </div>
             <div class="items-grid">
-              ${arr.map(buildCardHTML).join('')}
+              ${cardsHtml}
             </div>
           </section>
         `;
-      });
+      }
 
-      // Inject HTML (including indicator as child to avoid page overflow stretching)
       $('#navPills').innerHTML = pillsHtml + '<div class="nav-slider-indicator" id="navIndicator"></div>';
       mainRoot.innerHTML = html;
 
@@ -276,7 +309,7 @@
       updateOrderUI();
     }
 
-    // Dynamic Sliding pill indicator handler
+    // Dynamic Sliding pill indicator handler (read-before-write to avoid layout thrashing)
     function updateSlidingIndicator(activePill) {
       if (!activePill) activePill = $('.nav-pill.active');
       const indicator = $('#navIndicator');
@@ -284,7 +317,7 @@
         const width = activePill.offsetWidth;
         const left = activePill.offsetLeft;
         indicator.style.width = `${width}px`;
-        indicator.style.transform = `translateX(${left}px)`;
+        indicator.style.transform = `translate3d(${left}px, 0, 0)`;
       } else if (indicator) {
         indicator.style.width = '0';
       }
@@ -295,8 +328,7 @@
       const count = Object.values(selectedDishes).reduce((acc, curr) => acc + curr.qty, 0);
       const floatBtn = $('#floatingOrderBtn');
       const bubble = $('#orderCountBubble');
-      
-      // Toggle floating button visibility
+
       if (count > 0) {
         floatBtn.classList.add('visible');
         bubble.textContent = count;
@@ -306,21 +338,20 @@
       }
 
       let drawerHtml = '';
-
-      Object.entries(selectedDishes).forEach(([id, dish]) => {
+      for (const [id, dish] of Object.entries(selectedDishes)) {
         drawerHtml += `
           <div class="selected-item-row" data-id="${id}">
             <div class="sel-item-info">
               <span class="sel-item-name">${esc(dish.name)}</span>
             </div>
             <div class="sel-item-controls">
-              <button class="qty-btn dec-qty" data-id="${id}">-</button>
+              <button class="qty-btn dec-qty" data-id="${id}" type="button">-</button>
               <span class="qty-number">${dish.qty}</span>
-              <button class="qty-btn inc-qty" data-id="${id}">+</button>
+              <button class="qty-btn inc-qty" data-id="${id}" type="button">+</button>
             </div>
           </div>
         `;
-      });
+      }
 
       $('#drawerContent').innerHTML = drawerHtml || `
         <div class="drawer-empty-state">
@@ -328,8 +359,7 @@
         </div>
       `;
 
-      // Save state to Local Storage
-      localStorage.setItem(selectionKey, JSON.stringify(selectedDishes));
+      try { localStorage.setItem(selectionKey, JSON.stringify(selectedDishes)); } catch {}
     }
 
     function addSelection(id) {
@@ -345,11 +375,10 @@
           qty: 1
         };
       }
-      
+
       showToast(`המנה "${dish.name}" נוספה לבחירות`);
       updateOrderUI();
-      
-      // Update card button UI text instantly
+
       const btn = $(`.add-to-order-btn[data-id="${id}"]`);
       if (btn) {
         btn.classList.add('added');
@@ -358,7 +387,7 @@
       const card = $(`.menu-card[data-id="${id}"]`);
       if (card) {
         card.classList.add('is-selected', 'selection-pop');
-        setTimeout(() => card.classList.remove('selection-pop'), 420);
+        setTimeout(() => card.classList.remove('selection-pop'), 300);
       }
       updateDetailActionState();
     }
@@ -390,96 +419,158 @@
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const scrollBehavior = () => reducedMotion.matches ? 'instant' : 'smooth';
 
-    // Move only the horizontal strip; scrollIntoView can also move the page
-    // and interrupt native touch momentum when the active category changes.
-    function centerPill(pill, container) {
-      const pillRect = pill.getBoundingClientRect();
-      const containerRect = container.getBoundingClientRect();
-      container.scrollBy({
-        left: pillRect.left + pillRect.width / 2 - containerRect.left - containerRect.width / 2,
-        behavior: scrollBehavior()
-      });
-    }
-
     function initInteractions() {
       interactionController = new AbortController();
       const signal = interactionController.signal;
       const nav = $('#stickyNav');
-      const pills = $$('.nav-pill');
-      const sections = $$('.menu-section');
+      const pills = [...$$('.nav-pill')];
+      const pillByKey = new Map(pills.map(p => [p.dataset.target, p]));
+      const sections = [...$$('.menu-section')];
+      const sectionOrder = sections.map(s => s.id);
       const scrollBtn = $('#scrollTopBtn');
       const pillsEl = $('#navPills');
+      const indicator = $('#navIndicator');
 
-      // Click pill to scroll smoothly
-      pills.forEach(p => p.addEventListener('click', () => {
-        const t = document.getElementById(p.dataset.target);
-        if (!t) return;
-        
-        // Remove temporarily intersection highlighting during forced click scrolls
-        obs.disconnect();
-        
-        pills.forEach(x => x.classList.remove('active'));
-        p.classList.add('active');
-        updateSlidingIndicator();
-        currentActiveId = p.dataset.target;
-        centerPill(p, pillsEl);
-        
-        const top = t.getBoundingClientRect().top + window.pageYOffset - nav.offsetHeight - 12;
-        
-        window.scrollTo({ top, behavior: scrollBehavior() });
-        
-        // Re-enable observer after smooth scroll completes
-        setTimeout(() => {
-          if (menuObserver === obs && !signal.aborted) sections.forEach(s => obs.observe(s));
-        }, 800);
-      }));
+      let currentActiveId = pills[0]?.dataset.target || '';
+      let activePillEl = pills[0] || null;
+      let isClickScrolling = false;
+      let scrollLockTimer;
+      let centerPillTimer;
+      let activeScrollEndHandler = null;
 
-      // High-performance IntersectionObserver to highlight active category on scrolling
-      let currentActiveId = '';
-      const obs = new IntersectionObserver(entries => {
-        let activeId = '';
-        entries.forEach(e => {
-          if (e.isIntersecting) {
-            activeId = e.target.id;
-          }
-        });
-
-        if (activeId && activeId !== currentActiveId) {
-          currentActiveId = activeId;
-          
-          requestAnimationFrame(() => {
-            if (signal.aborted) return;
-            pills.forEach(p => {
-              const isTarget = p.dataset.target === activeId;
-              p.classList.toggle('active', isTarget);
-            });
-            
-            const activePill = pillsEl.querySelector('.nav-pill[data-target="' + activeId + '"]');
-            
-            updateSlidingIndicator(activePill);
-            
-            if (activePill) {
-              centerPill(activePill, pillsEl);
-            }
-          });
+      function unlockScrollSpy() {
+        isClickScrolling = false;
+        clearTimeout(scrollLockTimer);
+        if (activeScrollEndHandler) {
+          window.removeEventListener('scrollend', activeScrollEndHandler);
+          activeScrollEndHandler = null;
         }
+      }
+      signal.addEventListener('abort', () => {
+        unlockScrollSpy();
+        clearTimeout(centerPillTimer);
+      }, { once: true });
+
+      // Batched read-then-write pill activation (zero forced reflow)
+      function activatePill(targetId, { immediateCenter = false } = {}) {
+        const nextPill = pillByKey.get(targetId);
+        if (!nextPill || targetId === currentActiveId) return;
+        currentActiveId = targetId;
+
+        // READ phase first (before any style mutations)
+        const width = nextPill.offsetWidth;
+        const left = nextPill.offsetLeft;
+        let scrollDelta = 0;
+        if (immediateCenter) {
+          const pillRect = nextPill.getBoundingClientRect();
+          const containerRect = pillsEl.getBoundingClientRect();
+          scrollDelta = pillRect.left + pillRect.width / 2 - containerRect.left - containerRect.width / 2;
+        }
+
+        // WRITE phase
+        activePillEl?.classList.remove('active');
+        nextPill.classList.add('active');
+        activePillEl = nextPill;
+        if (indicator) {
+          indicator.style.width = `${width}px`;
+          indicator.style.transform = `translate3d(${left}px, 0, 0)`;
+        }
+
+        clearTimeout(centerPillTimer);
+        if (immediateCenter) {
+          if (Math.abs(scrollDelta) > 4) {
+            pillsEl.scrollBy({ left: scrollDelta, behavior: scrollBehavior() });
+          }
+        } else {
+          // Debounce horizontal pill centering during vertical flicks to protect touch momentum.
+          centerPillTimer = setTimeout(() => {
+            if (signal.aborted || !activePillEl) return;
+            const pillRect = activePillEl.getBoundingClientRect();
+            const containerRect = pillsEl.getBoundingClientRect();
+            const delta = pillRect.left + pillRect.width / 2 - containerRect.left - containerRect.width / 2;
+            if (Math.abs(delta) > 4) {
+              pillsEl.scrollBy({ left: delta, behavior: scrollBehavior() });
+            }
+          }, 90);
+        }
+      }
+
+      // Click pill to scroll smoothly to section
+      pills.forEach(p => p.addEventListener('click', () => {
+        const targetId = p.dataset.target;
+        const target = document.getElementById(targetId);
+        if (!target) return;
+
+        unlockScrollSpy();
+        activatePill(targetId, { immediateCenter: true });
+
+        const navHeight = nav.offsetHeight;
+        const top = target.getBoundingClientRect().top + window.scrollY - navHeight - 12;
+        if (Math.abs(top - window.scrollY) < 4) return;
+
+        isClickScrolling = true;
+        window.scrollTo({ top, behavior: scrollBehavior() });
+
+        activeScrollEndHandler = () => {
+          unlockScrollSpy();
+          // Re-verify landing offset in case content-visibility resolved offscreen heights.
+          const drift = target.getBoundingClientRect().top - (navHeight + 12);
+          if (Math.abs(drift) > 28) {
+            window.scrollBy({ top: drift, behavior: 'instant' });
+          }
+        };
+        window.addEventListener('scrollend', activeScrollEndHandler, { once: true, signal });
+        scrollLockTimer = setTimeout(unlockScrollSpy, 1200);
+      }, { signal }));
+
+      // If the user takes over scrolling mid-jump, unlock scroll spy immediately.
+      window.addEventListener('touchstart', unlockScrollSpy, { passive: true, signal });
+      window.addEventListener('wheel', unlockScrollSpy, { passive: true, signal });
+
+      // Track all intersecting sections so scrolling both down AND up stays accurate.
+      const visibleSections = new Set();
+      let spyRaf = 0;
+
+      const obs = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (e.isIntersecting) visibleSections.add(e.target.id);
+          else visibleSections.delete(e.target.id);
+        }
+        if (isClickScrolling || spyRaf) return;
+        spyRaf = requestAnimationFrame(() => {
+          spyRaf = 0;
+          if (signal.aborted || isClickScrolling) return;
+          const nextId = sectionOrder.find(id => visibleSections.has(id));
+          if (nextId) activatePill(nextId);
+        });
       }, {
-        rootMargin: '-' + (nav.offsetHeight + 10) + 'px 0px -60% 0px',
+        rootMargin: '-' + (nav.offsetHeight + 10) + 'px 0px -58% 0px',
         threshold: 0
       });
-      
+
       menuObserver = obs;
       sections.forEach(s => obs.observe(s));
 
-      // Scroll event throttling
+      // Threshold-cached scroll handler (touches DOM only when crossing 40px or 320px)
       let ticking = false;
+      let isNavScrolled = false;
+      let isScrollTopVisible = false;
+
       window.addEventListener('scroll', () => {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => {
-          const isScrolled = window.pageYOffset > 40;
-          nav.classList.toggle('scrolled', isScrolled);
-          scrollBtn.classList.toggle('visible', window.pageYOffset > 320);
+          const y = window.scrollY;
+          const nextNavScrolled = y > 40;
+          if (nextNavScrolled !== isNavScrolled) {
+            isNavScrolled = nextNavScrolled;
+            nav.classList.toggle('scrolled', nextNavScrolled);
+          }
+          const nextScrollTop = y > 320;
+          if (nextScrollTop !== isScrollTopVisible) {
+            isScrollTopVisible = nextScrollTop;
+            scrollBtn.classList.toggle('visible', nextScrollTop);
+          }
           ticking = false;
         });
       }, { passive: true, signal });
@@ -498,8 +589,8 @@
     const lightboxAddBtn = $('#lightboxAddBtn');
     const lightboxContent = $('#lightboxContent');
 
-    let touchStartY = 0;
-    let touchEndY = 0;
+    let lightboxDragStartY = 0;
+    let lightboxDragDelta = 0;
     let activeLightboxDishId = null;
 
     function updateDetailActionState() {
@@ -527,50 +618,48 @@
       lightboxPrice.textContent = dish.price || '';
       lightboxPrice.style.display = dish.price ? '' : 'none';
       updateDetailActionState();
+      lightboxContent.style.transform = '';
       lightbox.classList.add('open');
       document.body.style.overflow = 'hidden';
-      lightboxContent.style.transform = 'translateY(0)';
     }
 
     function closeLightbox() {
       lightbox.classList.remove('open');
+      lightboxContent.classList.remove('dragging');
+      lightboxContent.style.transform = '';
       document.body.style.overflow = '';
       setTimeout(() => {
+        if (lightbox.classList.contains('open')) return;
         lightboxImg.src = '';
         lightboxTitle.textContent = '';
         lightboxDesc.textContent = '';
         lightboxNote.textContent = '';
         lightboxPrice.textContent = '';
         activeLightboxDishId = null;
-      }, 300);
+      }, 260);
     }
 
     lightboxAddBtn.addEventListener('click', () => {
       if (activeLightboxDishId) addSelection(activeLightboxDishId);
     });
 
-    // Clicks on card images/details trigger dish details
+    // Delegated card & drawer click actions
     document.addEventListener('click', e => {
       const detailsTrigger = e.target.closest('.card-img-wrap, .dish-details-btn');
       if (detailsTrigger) {
         const dish = allDishes.find(x => x.id === detailsTrigger.dataset.id);
         if (dish) openDishDetails(dish);
       }
-      
-      // Add selection click delegate
+
       if (e.target.classList.contains('add-to-order-btn')) {
-        const id = e.target.dataset.id;
-        addSelection(id);
+        addSelection(e.target.dataset.id);
       }
 
-      // Quantity buttons click delegates inside Selections Drawer
       if (e.target.classList.contains('inc-qty')) {
-        const id = e.target.dataset.id;
-        addSelection(id);
+        addSelection(e.target.dataset.id);
       }
       if (e.target.classList.contains('dec-qty')) {
-        const id = e.target.dataset.id;
-        removeSelection(id);
+        removeSelection(e.target.dataset.id);
       }
     });
 
@@ -579,32 +668,36 @@
         closeLightbox();
       }
     });
-    
+
     lightboxClose.addEventListener('click', closeLightbox);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 
-    // Touch events for drag-to-dismiss gesture on lightbox
+    // 1:1 drag-to-dismiss gesture on lightbox (disables CSS transition during drag)
     lightboxContent.addEventListener('touchstart', e => {
-      touchStartY = e.changedTouches[0].screenY;
+      lightboxDragStartY = e.changedTouches[0].screenY;
+      lightboxDragDelta = 0;
+      lightboxContent.classList.add('dragging');
     }, { passive: true });
 
     lightboxContent.addEventListener('touchmove', e => {
-      const currentY = e.changedTouches[0].screenY;
-      const diff = currentY - touchStartY;
-      if (diff > 0) { // Dragging downwards
-        lightboxContent.style.transform = `translateY(${diff}px)`;
+      const diff = e.changedTouches[0].screenY - lightboxDragStartY;
+      if (diff > 0) {
+        lightboxDragDelta = diff;
+        lightboxContent.style.transform = `translate3d(0, ${diff}px, 0)`;
       }
     }, { passive: true });
 
-    lightboxContent.addEventListener('touchend', e => {
-      touchEndY = e.changedTouches[0].screenY;
-      const diff = touchEndY - touchStartY;
-      if (diff > 120) { // Dragged down enough to dismiss
+    function finishLightboxDrag() {
+      lightboxContent.classList.remove('dragging');
+      if (lightboxDragDelta > 110) {
         closeLightbox();
-      } else { // Bounce back
-        lightboxContent.style.transform = 'translateY(0)';
+      } else {
+        lightboxContent.style.transform = '';
       }
-    }, { passive: true });
+      lightboxDragDelta = 0;
+    }
+    lightboxContent.addEventListener('touchend', finishLightboxDrag, { passive: true });
+    lightboxContent.addEventListener('touchcancel', finishLightboxDrag, { passive: true });
 
     // Selections Bottom Sheet Drawer triggers
     const orderDrawer = $('#orderDrawer');
@@ -613,6 +706,8 @@
     const drawerCloseBtn = $('#drawerCloseBtn');
 
     function toggleDrawer(open) {
+      orderDrawer.classList.remove('dragging');
+      orderDrawer.style.transform = '';
       if (open) {
         drawerOverlay.classList.add('open');
         orderDrawer.classList.add('open');
@@ -627,122 +722,130 @@
     floatingBtn.addEventListener('click', () => toggleDrawer(true));
     drawerOverlay.addEventListener('click', () => toggleDrawer(false));
     drawerCloseBtn.addEventListener('click', () => toggleDrawer(false));
-    
-    // Swipe down to close drawer on mobile handle bar
-    $('.drawer-handle').addEventListener('touchstart', e => {
-      touchStartY = e.changedTouches[0].screenY;
+
+    // 1:1 swipe down to close drawer on mobile handle bar
+    const drawerHandle = $('.drawer-handle');
+    let drawerDragStartY = 0;
+    let drawerDragDelta = 0;
+
+    drawerHandle.addEventListener('touchstart', e => {
+      drawerDragStartY = e.changedTouches[0].screenY;
+      drawerDragDelta = 0;
+      orderDrawer.classList.add('dragging');
     }, { passive: true });
 
-    $('.drawer-handle').addEventListener('touchmove', e => {
-      const currentY = e.changedTouches[0].screenY;
-      const diff = currentY - touchStartY;
+    drawerHandle.addEventListener('touchmove', e => {
+      const diff = e.changedTouches[0].screenY - drawerDragStartY;
       if (diff > 0) {
-        orderDrawer.style.transform = `translateY(${diff}px)`;
+        drawerDragDelta = diff;
+        orderDrawer.style.transform = `translate3d(0, ${diff}px, 0)`;
       }
     }, { passive: true });
 
-    $('.drawer-handle').addEventListener('touchend', e => {
-      touchEndY = e.changedTouches[0].screenY;
-      const diff = touchEndY - touchStartY;
-      if (diff > 120) {
+    function finishDrawerDrag() {
+      orderDrawer.classList.remove('dragging');
+      if (drawerDragDelta > 110) {
         toggleDrawer(false);
+      } else {
+        orderDrawer.style.transform = '';
       }
-      orderDrawer.style.transform = '';
-    }, { passive: true });
+      drawerDragDelta = 0;
+    }
+    drawerHandle.addEventListener('touchend', finishDrawerDrag, { passive: true });
+    drawerHandle.addEventListener('touchcancel', finishDrawerDrag, { passive: true });
 
+    // Clear selections in-place without rebuilding the menu DOM
     $('#clearSelectionsBtn').addEventListener('click', () => {
       if (confirm('האם ברצונך לנקות את כל המנות שנבחרו?')) {
         selectedDishes = {};
+        $$('.add-to-order-btn.added').forEach(btn => {
+          btn.classList.remove('added');
+          btn.textContent = '+ הוסף לבחירות';
+        });
+        $$('.menu-card.is-selected').forEach(card => card.classList.remove('is-selected'));
         updateOrderUI();
-        // Rerender to restore cards add buttons
-        renderMenu();
+        updateDetailActionState();
         showToast('כל הבחירות נוקו');
       }
     });
 
-    // Theme Switcher Dial
+    // Theme Switcher (instant root class flip; GPU background & visible surfaces transition cleanly)
     const themeBtn = $('#themeToggle');
-    const htmlEl = document.body;
-    let themeTransition;
-    
-    function applyTheme(isLight) {
-      htmlEl.classList.toggle('light-theme', isLight);
-      $('#themeIconMoon').style.display = isLight ? 'none' : 'block';
-      $('#themeIconSun').style.display = isLight ? 'block' : 'none';
+    const rootEl = document.documentElement;
+
+    function syncThemeButton() {
+      const isLight = rootEl.classList.contains('light-theme');
       themeBtn.setAttribute('aria-pressed', String(!isLight));
     }
+    syncThemeButton();
 
-    try { applyTheme(localStorage.getItem('blanco_theme') !== 'dark'); } catch {}
-
-    themeBtn.addEventListener('click', async () => {
-      if (themeTransition) return;
-      const isLight = !htmlEl.classList.contains('light-theme');
-      // Freeze individual paint transitions so the viewport crossfades once,
-      // at its native resolution, with no scaling or animated blur.
-      document.documentElement.classList.add('theme-changing');
-      try {
-        if (document.startViewTransition && !reducedMotion.matches) {
-          themeTransition = document.startViewTransition(() => applyTheme(isLight));
-          await themeTransition.finished;
-        } else {
-          applyTheme(isLight);
-          // Commit the fallback while element transitions are still disabled.
-          getComputedStyle(htmlEl).backgroundColor;
-        }
-      } catch {
-        // A browser may skip the snapshot (for example, in a hidden tab).
-        applyTheme(isLight);
-      } finally {
-        themeTransition = null;
-        document.documentElement.classList.remove('theme-changing');
-        try { localStorage.setItem('blanco_theme', isLight ? 'light' : 'dark'); } catch {}
-      }
+    themeBtn.addEventListener('click', () => {
+      const isLight = rootEl.classList.toggle('light-theme');
+      themeBtn.setAttribute('aria-pressed', String(!isLight));
+      try { localStorage.setItem('blanco_theme', isLight ? 'light' : 'dark'); } catch {}
     });
 
-
-
-
-
-    // Window size change updates active pill position indicator
-    window.addEventListener('resize', () => updateSlidingIndicator());
+    // Throttled resize handler updates active pill indicator
+    let resizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        updateSlidingIndicator();
+      });
+    }, { passive: true });
     document.fonts.ready.then(() => updateSlidingIndicator());
 
-    // Initial Database loading
+    // Initial Database loading (stale-while-revalidate cache for instant repeat loads)
     async function loadDishesData() {
+      const cached = readCachedMenu();
+      if (cached) applyMenu(cached);
       try {
-        applyMenu(await loadMenu());
+        const fresh = await loadMenu();
+        if (!renderedState || !sameData(renderedState, fresh)) {
+          applyMenu(fresh);
+        }
       } catch (err) {
         console.error(err);
-        $('#menuMain').innerHTML = `
-          <div style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
-            <p>שגיאה בטעינת המנות. אנא בדוק את החיבור לרשת ונסה שוב.</p>
-          </div>
-        `;
+        if (!renderedState) {
+          $('#menuMain').innerHTML = `
+            <div style="text-align: center; padding: 60px 20px; color: var(--text-muted);">
+              <p>שגיאה בטעינת המנות. אנא בדוק את החיבור לרשת ונסה שוב.</p>
+            </div>
+          `;
+        }
       }
     }
-    
+
     function applyMenu(state) {
+      renderedState = state;
       SECTIONS = ordered(state.sections).filter(s => !s.hidden);
       const visibleKeys = new Set(SECTIONS.map(s => s.key));
       allDishes = ordered(state.dishes.filter(d => !d.archived && visibleKeys.has(d.section)));
       const nextSelections = {};
       for (const dish of allDishes) {
-        if (selectedDishes[dish.id]) nextSelections[dish.id] = { ...selectedDishes[dish.id], name: dish.name, price: dish.price, photo: dish.photo };
+        if (selectedDishes[dish.id]) {
+          nextSelections[dish.id] = { ...selectedDishes[dish.id], name: dish.name, price: dish.price, photo: dish.photo };
+        }
       }
       selectedDishes = nextSelections;
       renderMenu();
-      updateOrderUI();
     }
+
     if (isPreview) {
       const bar = document.createElement('div');
       bar.className = 'local-preview-bar';
       bar.innerHTML = '<span>תצוגה מקומית · עותק לבדיקה בלבד</span><a href="admin.html">ניהול התפריט ↗</a>';
       document.body.prepend(bar);
     }
+
     subscribe(applyMenu);
-    trackVisit().catch(error => console.info('Visit tracking unavailable:', error.code));
-    // Kick off load
     loadDishesData();
+
+    // Defer visit tracking so it never competes with initial menu rendering
+    const deferVisit = () => trackVisit().catch(error => console.info('Visit tracking unavailable:', error.code));
+    if ('requestIdleCallback' in window) requestIdleCallback(deferVisit, { timeout: 3000 });
+    else setTimeout(deferVisit, 1500);
   </script>
 </body>
 </html>

@@ -15,29 +15,57 @@ export const isPreview =
   ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) ||
   location.protocol === "file:";
 export const PREVIEW_KEY = "blanco-menu-preview-v1";
-let firebasePromise;
+const MENU_CACHE_KEY = "blanco-menu-cache-v1";
+let appPromise;
+let dbPromise;
+let authPromise;
+let storagePromise;
 let previewPromise;
 const listeners = new Set();
 
-async function firebase() {
+function firebaseApp() {
   if (isPreview) throw new Error("Firebase is disabled in local preview.");
-  firebasePromise ||= Promise.all([
-    import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+  appPromise ||= import(
+    "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"
+  ).then((appModule) => appModule.initializeApp(firebaseConfig));
+  return appPromise;
+}
+
+function firebaseDb() {
+  dbPromise ||= Promise.all([
+    firebaseApp(),
     import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"),
+  ]).then(([app, fs]) => ({ fs, db: fs.getFirestore(app) }));
+  return dbPromise;
+}
+
+function firebaseAuth() {
+  authPromise ||= Promise.all([
+    firebaseApp(),
     import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+  ]).then(([app, authModule]) => ({ authModule, auth: authModule.getAuth(app) }));
+  return authPromise;
+}
+
+function firebaseStorage() {
+  storagePromise ||= Promise.all([
+    firebaseApp(),
     import("https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js"),
-  ]).then(([appModule, fs, authModule, storageModule]) => {
-    const app = appModule.initializeApp(firebaseConfig);
-    return {
-      fs,
-      db: fs.getFirestore(app),
-      authModule,
-      auth: authModule.getAuth(app),
-      storageModule,
-      storage: storageModule.getStorage(app),
-    };
-  });
-  return firebasePromise;
+  ]).then(([app, storageModule]) => ({
+    storageModule,
+    storage: storageModule.getStorage(app),
+  }));
+  return storagePromise;
+}
+
+export function readCachedMenu() {
+  if (isPreview) return null;
+  try {
+    const raw = localStorage.getItem(MENU_CACHE_KEY);
+    return raw ? normalizeState(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
 }
 
 async function readPreview(locked = false) {
@@ -84,7 +112,7 @@ function writePreview(state) {
 
 export async function loadMenu() {
   if (isPreview) return readPreview();
-  const { fs, db } = await firebase();
+  const { fs, db } = await firebaseDb();
   const [dishes, settings] = await Promise.all([
     fs.getDocs(fs.collection(db, "dishes")),
     fs.getDoc(fs.doc(db, "menuSettings", "config")),
@@ -95,6 +123,9 @@ export async function loadMenu() {
   });
   // Customer reads can conceal the audited copies before the first admin migration.
   cleanKnownDuplicates(state);
+  try {
+    localStorage.setItem(MENU_CACHE_KEY, JSON.stringify(state));
+  } catch {}
   return state;
 }
 
@@ -112,7 +143,10 @@ async function mutate(change) {
       ? await navigator.locks.request(PREVIEW_KEY, update)
       : await update();
   } else {
-    const { fs, db, auth } = await firebase();
+    const [{ fs, db }, { auth }] = await Promise.all([
+      firebaseDb(),
+      firebaseAuth(),
+    ]);
     if (!auth.currentUser) throw new Error("יש להתחבר כדי לשמור שינויים");
     result = await fs.runTransaction(db, async (transaction) => {
       // Every editor mutation writes this shared revision. Concurrent menu edits retry.
@@ -178,27 +212,27 @@ export async function observeAuth(callback) {
     callback({ preview: true });
     return () => {};
   }
-  const { authModule, auth } = await firebase();
+  const { authModule, auth } = await firebaseAuth();
   return authModule.onAuthStateChanged(auth, callback);
 }
 export async function signIn(email, password) {
-  const { authModule, auth } = await firebase();
+  const { authModule, auth } = await firebaseAuth();
   return authModule.signInWithEmailAndPassword(auth, email, password);
 }
 export async function signOut() {
   if (isPreview) return;
-  const { authModule, auth } = await firebase();
+  const { authModule, auth } = await firebaseAuth();
   return authModule.signOut(auth);
 }
 export async function visitCount() {
   if (isPreview) return null;
-  const { fs, db } = await firebase();
+  const { fs, db } = await firebaseDb();
   return (await fs.getCountFromServer(fs.collection(db, "visits"))).data()
     .count;
 }
 export async function trackVisit() {
   if (isPreview) return;
-  const { fs, db } = await firebase();
+  const { fs, db } = await firebaseDb();
   await fs.addDoc(fs.collection(db, "visits"), {
     openedAt: fs.serverTimestamp(),
   });
@@ -241,7 +275,7 @@ export async function preparePhoto(file) {
 }
 export async function persistPhoto(id, photo) {
   if (isPreview || !photo.startsWith("data:")) return photo;
-  const { storageModule, storage } = await firebase();
+  const { storageModule, storage } = await firebaseStorage();
   const blob = await (await fetch(photo)).blob();
   const target = storageModule.ref(
     storage,
